@@ -73,16 +73,33 @@ actor AuthController {
     /// Signs out of the active profile: deletes it (and its mirrored
     /// legacy entry). Only ever called because the person asked to sign
     /// out — never from a refresh or a sign-in path (#49, #50).
-    public func logOut(environment: LoginEnvironment) async
+    /// A refused delete is thrown, never swallowed (#76).
+    public func logOut(environment: LoginEnvironment) async throws(TokenStoreError)
     {
         // Delete the active profile (and its mirrored legacy entry).
         let collection = await store.load(environment: environment)
         if let active = collection.activeProfile {
-            _ = try? await store.delete(id: active.id, environment: environment)
+            try await store.delete(id: active.id, environment: environment)
         } else {
             // Fallback: clean any stale legacy keychain entry — through
             // the store, which refuses when the synced items are unreadable.
-            try? await store.clearLegacyMirror(environment: environment)
+            try await store.clearLegacyMirror(environment: environment)
+        }
+        await storeDidChange()
+    }
+
+    /// Stores a token a sign-in just got: in a new profile, or replacing
+    /// the active profile's token. A refused write is thrown (#76): the
+    /// person must hear that the sign-in did not stick.
+    func storeSignedInToken(
+        _ token: Token, environment: LoginEnvironment, addAsNewProfile: Bool
+    ) async throws(TokenStoreError) {
+        if addAsNewProfile {
+            let name = await store.suggestedName(for: environment)
+            try await store.upsert(profile: TokenProfile(name: name, token: token), environment: environment,
+                                   makeActive: true)
+        } else {
+            try await store.updateActiveToken(token, environment: environment)
         }
         await storeDidChange()
     }
@@ -170,6 +187,8 @@ actor AuthController {
     /// then the widget summary and the model (#52).
     func refresh(environment: LoginEnvironment, profileId: UUID?, forceRefresh: Bool) async -> TokenRefreshOutcome {
         let outcome = await refreshService.refresh(environment: environment, profileId: profileId, forceRefresh: forceRefresh)
+        // Not after `.refreshedUnsaved`: the store still holds the spent
+        // token, and reloading it would replace the new one on screen (#76).
         if case .refreshed = outcome {
             await storeDidChange()
         }
@@ -220,12 +239,17 @@ actor AuthController {
     /// Exchanges an OAuth authorization code for a V3 token. When
     /// `addAsNewProfile` is true, the resulting token is stored in a new
     /// profile (using the suggested name) instead of replacing the active
-    /// profile's token.
-    func exchangeCodeV3(_ code: String, codeVerifier: String, region: TokenRegion, addAsNewProfile: Bool = false) async -> Token? {
-        await oauthCodeV3(code, codeVerifier, region, addAsNewProfile: addAsNewProfile)
+    /// profile's token. nil when Tesla did not issue a token; throws when
+    /// it did but the store refused it (#76).
+    func exchangeCodeV3(
+        _ code: String, codeVerifier: String, region: TokenRegion, addAsNewProfile: Bool = false
+    ) async throws(TokenStoreError) -> Token? {
+        try await oauthCodeV3(code, codeVerifier, region, addAsNewProfile: addAsNewProfile)
     }
 
-    fileprivate func oauthCodeV3(_ code: String, _ codeVerifier: String, _ region: TokenRegion, addAsNewProfile: Bool = false) async -> Token? {
+    fileprivate func oauthCodeV3(
+        _ code: String, _ codeVerifier: String, _ region: TokenRegion, addAsNewProfile: Bool = false
+    ) async throws(TokenStoreError) -> Token? {
         let url = getAuthByRegion(region: region)
         // An authorization code is single-use: a 4xx answer is final.
         // Only a lost connection or a server error is worth retrying, with
@@ -254,20 +278,13 @@ actor AuthController {
                let refresh_token = result.dictionaryBody["refresh_token"] as? String {
                 let expiresAt = Date().addingTimeInterval(TimeInterval(expiresIn))
                 
-                token = Token(access_token: access_token, token_type: token_type, expires_in: expiresIn, refresh_token: refresh_token, expires_at: expiresAt, region: region)
-                if let token {
-                    if addAsNewProfile {
-                        let name = await store.suggestedName(for: .owner)
-                        let profile = TokenProfile(name: name, token: token)
-                        _ = try? await store.upsert(profile: profile, environment: .owner, makeActive: true)
-                    } else {
-                        _ = try? await store.updateActiveToken(token, environment: .owner)
-                    }
-                }
+                let signedIn = Token(access_token: access_token, token_type: token_type, expires_in: expiresIn,
+                                     refresh_token: refresh_token, expires_at: expiresAt, region: region)
+                try await storeSignedInToken(signedIn, environment: .owner, addAsNewProfile: addAsNewProfile)
+                token = signedIn
             } else {
                 logOAuth("oauthCodeV3 200 OK but missing one of expires_in/access_token/token_type/refresh_token")
             }
-            if token != nil { await storeDidChange() }
             return token
         case .failure(let error):
             logOAuth("oauthCodeV3 FAIL status=\(error.statusCode) error=\(error.error)")

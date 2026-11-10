@@ -74,12 +74,20 @@ extension AuthController {
 
     /// Exchanges an OAuth authorization code for a V4 (Fleet API) token.
     /// When `addAsNewProfile` is true, the resulting token is stored in a
-    /// new profile instead of replacing the active profile's token.
-    func exchangeCodeV4(_ code: String, region: TokenRegion, fleetClientId: String, fleetSecret: String, fleetRedirectUri: String, addAsNewProfile: Bool = false) async -> Token? {
-        await oauthCodeV4(code, region, fleetClientId: fleetClientId, fleetSecret: fleetSecret, fleetRedirectUri: fleetRedirectUri, addAsNewProfile: addAsNewProfile)
+    /// new profile instead of replacing the active profile's token. nil
+    /// when Tesla did not issue a token; throws when the store refused it (#76).
+    func exchangeCodeV4(
+        _ code: String, region: TokenRegion, fleetClientId: String, fleetSecret: String,
+        fleetRedirectUri: String, addAsNewProfile: Bool = false
+    ) async throws(TokenStoreError) -> Token? {
+        try await oauthCodeV4(code, region, fleetClientId: fleetClientId, fleetSecret: fleetSecret,
+                              fleetRedirectUri: fleetRedirectUri, addAsNewProfile: addAsNewProfile)
     }
 
-    fileprivate func oauthCodeV4(_ code: String, _ region: TokenRegion, fleetClientId: String, fleetSecret: String, fleetRedirectUri: String, addAsNewProfile: Bool = false) async -> Token? {
+    fileprivate func oauthCodeV4(
+        _ code: String, _ region: TokenRegion, fleetClientId: String, fleetSecret: String,
+        fleetRedirectUri: String, addAsNewProfile: Bool = false
+    ) async throws(TokenStoreError) -> Token? {
         let url = getAuthByRegion(region: region)
                 
         let audience = "https://fleet-api.prd.\(String(code.prefix(2)).lowercased()).vn.cloud.tesla.\(region == .global ? "com" : "cn")"
@@ -105,18 +113,11 @@ extension AuthController {
                let refresh_token = result.dictionaryBody["refresh_token"] as? String {
                 let expiresAt = Date().addingTimeInterval(TimeInterval(expiresIn))
 
-                token = Token(access_token: access_token, token_type: token_type, expires_in: expiresIn, refresh_token: refresh_token, expires_at: expiresAt, region: region)
-                if let token {
-                    if addAsNewProfile {
-                        let name = await store.suggestedName(for: .fleet)
-                        let profile = TokenProfile(name: name, token: token)
-                        _ = try? await store.upsert(profile: profile, environment: .fleet, makeActive: true)
-                    } else {
-                        _ = try? await store.updateActiveToken(token, environment: .fleet)
-                    }
-                }
+                let signedIn = Token(access_token: access_token, token_type: token_type, expires_in: expiresIn,
+                                     refresh_token: refresh_token, expires_at: expiresAt, region: region)
+                try await storeSignedInToken(signedIn, environment: .fleet, addAsNewProfile: addAsNewProfile)
+                token = signedIn
             }
-            if token != nil { await storeDidChange() }
             return token
         case .failure:
             // A code is single-use; a failed sign-in never touches the

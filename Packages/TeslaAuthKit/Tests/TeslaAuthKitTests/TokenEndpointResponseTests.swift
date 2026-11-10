@@ -76,4 +76,43 @@ struct TokenEndpointResponseTests {
             Issue.record("expected unavailable"); return
         }
     }
+
+    @Test("An HTML 403 from Tesla's edge is unavailable, not a refusal (#74)")
+    func htmlForbiddenIsUnavailable() {
+        let html = Data("<html><body><h1>Access Denied</h1></body></html>".utf8)
+        let response = TokenEndpointResponse.classify(statusCode: 403, body: html, transportError: nil, region: .global)
+        guard case .unavailable = response else {
+            Issue.record("expected unavailable"); return
+        }
+    }
+
+    @Test("4xx without a refusal code is unavailable (#74)")
+    func nonRefusalClientErrorsAreUnavailable() {
+        let cases: [(Int, Data)] = [
+            (400, body(["error": "invalid_request", "error_description": "Missing parameter"])),
+            (403, Data()),
+            (400, Data()),
+            (429, body(["error": "too_many_requests"]))
+        ]
+        for (status, data) in cases {
+            let response = TokenEndpointResponse.classify(statusCode: status, body: data, transportError: nil,
+                                                          region: .global)
+            guard case .unavailable = response else {
+                Issue.record("expected unavailable for \(status)"); return
+            }
+        }
+    }
+
+    @Test("Every refusal code is a refusal at any 4xx status (#74)")
+    func refusalCodesAtAnyStatus() {
+        for status in [400, 401, 403] {
+            for code in TokenEndpointResponse.rejectionCodes {
+                let response = TokenEndpointResponse.classify(statusCode: status, body: body(["error": code]),
+                                                              transportError: nil, region: .global)
+                guard case .rejected = response else {
+                    Issue.record("expected rejected for \(status) \(code)"); return
+                }
+            }
+        }
+    }
 }

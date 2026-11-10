@@ -24,6 +24,9 @@ final class RecordingStorage: SyncedItemStorage, @unchecked Sendable {
     /// Runs once after the first read, to simulate an iCloud sync
     /// landing between the store's read and its write.
     var afterFirstRead: ((RecordingStorage) -> Void)?
+    /// When set, every add and replace fails with this status, like a
+    /// keychain that refuses writes (#76).
+    var writeFailure: OSStatus?
 
     init(_ items: [String: Data] = [:]) { self.items = items }
 
@@ -45,6 +48,7 @@ final class RecordingStorage: SyncedItemStorage, @unchecked Sendable {
     func add(_ data: Data, forKey key: String) -> OSStatus {
         lock.withLock {
             writes.append("add \(key)")
+            if let writeFailure { return writeFailure }
             if items[key] != nil { return errSecDuplicateItem }
             items[key] = data
             return errSecSuccess
@@ -54,6 +58,7 @@ final class RecordingStorage: SyncedItemStorage, @unchecked Sendable {
     func replace(_ data: Data, forKey key: String) -> OSStatus {
         lock.withLock {
             writes.append("replace \(key)")
+            if let writeFailure { return writeFailure }
             guard items[key] != nil else { return errSecItemNotFound }
             items[key] = data
             return errSecSuccess

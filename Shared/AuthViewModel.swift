@@ -167,8 +167,9 @@ class AuthViewModel {
         }.first
     }
 
-    /// Shows why a profile change was refused.
-    private func report(_ error: TokenStoreError) {
+    /// Shows why a change to the stored tokens was refused: profile
+    /// management, sign-in and sign-out all report through here (#76).
+    func report(_ error: TokenStoreError) {
         storeProblem = error
         showToast(.error(error.message))
     }
@@ -285,28 +286,6 @@ class AuthViewModel {
         refreshProblems[environment] = TokenRefreshProblem(outcome)
     }
 
-    /// The toast after "refresh everything": success only when every
-    /// refresh that was attempted succeeded.
-    static func toast(owners: TokenRefreshOutcome, fleet: TokenRefreshOutcome) -> Toast? {
-        let outcomes = [(String(localized: "Owners API"), owners), (String(localized: "Fleet API"), fleet)]
-        let refused = outcomes.compactMap { name, outcome -> String? in
-            if case .needsSignIn(_, let reason) = outcome { return "\(name): \(reason)" }
-            return nil
-        }
-        if !refused.isEmpty {
-            return .error(String(localized: "Tesla refused a refresh token. Sign in again to replace it. (\(refused.joined(separator: "; ")))"))
-        }
-        if outcomes.contains(where: { if case .offline = $0.1 { true } else { false } }) {
-            return .error(String(localized: "Couldn't reach Tesla. Your saved tokens are unchanged."))
-        }
-        // A token that was merely current (a launch that found nothing
-        // due, #59) is not news.
-        if outcomes.contains(where: { if case .refreshed = $0.1 { true } else { false } }) {
-            return .success(String(localized: "Tokens refreshed successfully."))
-        }
-        return nil
-    }
-
     /// The active token for an API, as currently shown in the UI.
     func token(for environment: LoginEnvironment) -> Token? {
         switch environment {
@@ -363,7 +342,11 @@ class AuthViewModel {
 
     func logOut(environment: LoginEnvironment) {
         Task {
-            await controller.logOut(environment: environment)
+            do throws(TokenStoreError) {
+                try await controller.logOut(environment: environment)
+            } catch {
+                report(error)
+            }
             // Reload so that, if other profiles still exist, the new
             // active profile becomes visible instead of dumping the
             // user back to the sign-in screen.

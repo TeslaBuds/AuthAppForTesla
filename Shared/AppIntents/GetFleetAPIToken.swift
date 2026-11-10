@@ -31,31 +31,9 @@ struct GetFleetAPIToken: AppIntent {
     }
 
     func perform() async throws -> some IntentResult & ReturnsValue<TokenResponseAppEntity> {
-        let token: Token?
-        let profileName: String?
-
-        if let account, let uuid = UUID(uuidString: account.id) {
-            token = await AuthController.shared.acquireTokenV4Silent(profileId: uuid)
-            profileName = account.name
-        } else {
-            token = await AuthController.shared.acquireTokenV4Silent()
-            let collection = await AuthController.shared.loadProfiles(environment: .fleet)
-            profileName = collection.activeProfile?.name
-        }
-
-        if let token {
-            return .result(value: TokenResponseAppEntity(token: token, profileName: profileName))
-        } else {
-            return .result(value: TokenResponseAppEntity())
-        }
-    }
-}
-
-private extension IntentDialog {
-    static func responseSuccess(token: TokenResponseAppEntity) -> Self {
-        "Got Fleet API token"
-    }
-    static var responseFailure: Self {
-        "Could not get Fleet API token"
+        // No token is a failure with a reason, never an empty result (#75).
+        let entity = try await TokenIntentRequest.perform(
+            environment: .fleet, accountId: account?.id, accountName: account?.name, forceRefresh: false)
+        return .result(value: entity)
     }
 }

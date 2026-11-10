@@ -105,12 +105,20 @@ struct LoginViewSignInOwnersAPI: View {
             logOAuth("extracted code prefix: \(String(code.prefix(20)))… length=\(code.count)")
             logOAuth("codeVerifier length=\(auth.codeVerifier.count) prefix=\(String(auth.codeVerifier.prefix(10)))…")
             Task {
-                let token = await AuthController.shared.exchangeCodeV3(
-                    code,
-                    codeVerifier: auth.codeVerifier,
-                    region: auth.region,
-                    addAsNewProfile: auth.addAsNewProfile
-                )
+                let token: Token?
+                do throws(TokenStoreError) {
+                    token = try await AuthController.shared.exchangeCodeV3(
+                        code,
+                        codeVerifier: auth.codeVerifier,
+                        region: auth.region,
+                        addAsNewProfile: auth.addAsNewProfile
+                    )
+                } catch {
+                    // Tesla signed the person in, but the token couldn't be saved (#76).
+                    model.report(error)
+                    model.ownersAuth = nil
+                    return
+                }
                 logOAuth("exchangeCodeV3 returned \(token == nil ? "nil" : "token \(String(token!.access_token.prefix(20)))…")")
                 if token != nil {
                     await model.loadTokens()

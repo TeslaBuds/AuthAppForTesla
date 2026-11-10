@@ -50,12 +50,16 @@ public enum TokenEndpointResponse {
         let error = (dictionary["error"] as? String).flatMap { $0.isEmpty ? nil : $0 }
         let description = (dictionary["error_description"] as? String).flatMap { $0.isEmpty ? nil : $0 }
 
+        // Only an OAuth error code says anything about the refresh token,
+        // whatever the status (#74). A 4xx without one — an HTML block page
+        // from Tesla's edge, a 429, an `invalid_request` — is not a refusal.
+        if let error {
+            let reason = description ?? error
+            return rejectionCodes.contains(error) ? .rejected(reason: reason) : .unavailable(reason: reason)
+        }
+
         switch statusCode {
         case 200..<300:
-            if let error {
-                let reason = description ?? error
-                return rejectionCodes.contains(error) ? .rejected(reason: reason) : .unavailable(reason: reason)
-            }
             guard let expiresIn = dictionary["expires_in"] as? Int,
                   let accessToken = dictionary["access_token"] as? String,
                   let tokenType = dictionary["token_type"] as? String,
@@ -70,10 +74,12 @@ public enum TokenEndpointResponse {
                 expires_at: now.addingTimeInterval(TimeInterval(expiresIn)),
                 region: region
             ))
-        case 400, 401, 403:
-            return .rejected(reason: description ?? error ?? "Tesla answered HTTP \(statusCode).")
+        case 401 where body.isEmpty:
+            // A bare 401 is the token endpoint itself refusing the grant
+            // (#48); a page from anything in between would have a body.
+            return .rejected(reason: "Tesla answered HTTP 401.")
         default:
-            return .unavailable(reason: description ?? "Tesla answered HTTP \(statusCode).")
+            return .unavailable(reason: "Tesla answered HTTP \(statusCode).")
         }
     }
 }

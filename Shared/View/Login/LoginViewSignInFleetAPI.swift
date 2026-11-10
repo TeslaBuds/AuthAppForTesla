@@ -118,14 +118,22 @@ struct LoginViewSignInFleetAPI: View {
                 return
             }
             Task {
-                let token = await AuthController.shared.exchangeCodeV4(
-                    code,
-                    region: auth.region,
-                    fleetClientId: auth.clientId,
-                    fleetSecret: auth.clientSecret,
-                    fleetRedirectUri: auth.redirectUri,
-                    addAsNewProfile: auth.addAsNewProfile
-                )
+                let token: Token?
+                do throws(TokenStoreError) {
+                    token = try await AuthController.shared.exchangeCodeV4(
+                        code,
+                        region: auth.region,
+                        fleetClientId: auth.clientId,
+                        fleetSecret: auth.clientSecret,
+                        fleetRedirectUri: auth.redirectUri,
+                        addAsNewProfile: auth.addAsNewProfile
+                    )
+                } catch {
+                    // Tesla signed the person in, but the token couldn't be saved (#76).
+                    model.report(error)
+                    model.fleetAuth = nil
+                    return
+                }
                 if token != nil {
                     await model.loadTokens()
                 } else {

@@ -29,7 +29,17 @@
         "DuoRegressionTests/titleOnlyCancelHasNoIconToShow()",
         "TokenWidgetLayoutTests/offersEverySize()",
         "TokenWidgetLayoutTests/largeSizesHaveTheirOwnLayout()",
-        "TokenWidgetLayoutTests/everyOfferedSizeHasADistinctPlace()"
+        "TokenWidgetLayoutTests/everyOfferedSizeHasADistinctPlace()",
+        "TokenIntentRequestTests/outcomeMapping()",
+        "TokenIntentRequestTests/refusedThrows()",
+        "TokenIntentRequestTests/offlineThrows()",
+        "TokenIntentRequestTests/missingAccountThrows()",
+        "TokenIntentRequestTests/noAccountThrows()",
+        "TokenIntentRequestTests/successReturnsToken()",
+        "StoreWriteFailureTests/refreshKeepsUnsavedToken()",
+        "StoreWriteFailureTests/logOutThrows()",
+        "StoreWriteFailureTests/signInStoreThrows()",
+        "StoreWriteFailureTests/logOutFailureIsShown()"
       ]
     },
     {

@@ -38,6 +38,10 @@ struct TokenResponseAppEntity: TransientAppEntity {
         return DisplayRepresentation(title: "\(prefix), valid until: \(expiry)")
     }
 
+    /// `TransientAppEntity` requires this for the system to build the
+    /// entity it fills in; the app never returns it. A token intent with no
+    /// token throws `TokenIntentError` instead (#75), and SwiftLint's
+    /// `no_empty_token_entity` keeps it that way.
     init() {
     }
 

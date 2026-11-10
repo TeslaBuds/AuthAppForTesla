@@ -30,31 +30,9 @@ struct RefreshFleetAPIToken: AppIntent {
     }
 
     func perform() async throws -> some IntentResult & ReturnsValue<TokenResponseAppEntity> {
-        let token: Token?
-        let profileName: String?
-
-        if let account, let uuid = UUID(uuidString: account.id) {
-            token = await AuthController.shared.acquireTokenV4Silent(profileId: uuid, forceRefresh: true)
-            profileName = account.name
-        } else {
-            token = await AuthController.shared.acquireTokenV4Silent(forceRefresh: true)
-            let collection = await AuthController.shared.loadProfiles(environment: .fleet)
-            profileName = collection.activeProfile?.name
-        }
-
-        if let token {
-            return .result(value: TokenResponseAppEntity(token: token, profileName: profileName))
-        } else {
-            return .result(value: TokenResponseAppEntity())
-        }
-    }
-}
-
-private extension IntentDialog {
-    static var responseSuccess: Self {
-        "Refreshed Fleet API token"
-    }
-    static var responseFailure: Self {
-        "Could not refresh Fleet API token"
+        // No token is a failure with a reason, never an empty result (#75).
+        let entity = try await TokenIntentRequest.perform(
+            environment: .fleet, accountId: account?.id, accountName: account?.name, forceRefresh: true)
+        return .result(value: entity)
     }
 }

@@ -80,6 +80,80 @@ struct TokenRefreshServiceTests {
         #expect(transport.posted.isEmpty)
     }
 
+    @Test("A flagged token whose access token is still valid is returned, the refusal kept (#74)")
+    func flaggedButValidReturnsToken() async throws {
+        let profile = TokenProfile(name: "Fleet", token: Self.token("RT1", expiresIn: 3600))
+        let collection = TokenProfileCollection(profiles: [profile], activeProfileId: profile.id)
+        let storage = RecordingStorage([kTokenV4Profiles: try JSONEncoder().encode(collection)])
+        let ledger = InMemoryRejectionLedger()
+        ledger.recordRejection(of: "RT1", reason: "login_required")
+        let transport = ScriptedTransport { _ in .rejected(reason: "login_required") }
+        let service = Self.service(TokenProfileStore(storage: storage), transport, ledger: ledger)
+        let outcome = await service.refresh(environment: .fleet, forceRefresh: false)
+        guard case .current(let token) = outcome else { Issue.record("expected current, got \(outcome)"); return }
+        #expect(token.refresh_token == "RT1")
+        #expect(outcome.freshToken?.access_token == "a-RT1")
+        #expect(transport.posted.isEmpty)
+        #expect(ledger.rejection(for: "RT1") == "login_required")
+    }
+
+    @Test("A refreshed token the store refuses is reported unsaved, kept, and written on the next call (#76)")
+    func refusedWriteKeepsRotatedToken() async throws {
+        let (storage, store, _) = try Self.seeded()
+        storage.writeFailure = errSecInteractionNotAllowed
+        let transport = ScriptedTransport { posted in
+            posted == "RT1" ? .token(Self.token("RT2", expiresIn: 28800)) : .rejected(reason: "invalid_grant")
+        }
+        let service = Self.service(store, transport)
+
+        let first = await service.refresh(environment: .fleet, forceRefresh: true)
+        guard case .refreshedUnsaved(let unsavedToken, let error) = first else {
+            Issue.record("expected refreshedUnsaved, got \(first)"); return
+        }
+        #expect(unsavedToken.refresh_token == "RT2")
+        #expect(error == .writeFailed(errSecInteractionNotAllowed))
+        #expect(first.freshToken?.refresh_token == "RT2")
+        #expect(try Self.stored(storage).profiles.first?.token.refresh_token == "RT1")
+
+        // Still refused: the in-memory token is the answer; the spent RT1 is never posted again.
+        let second = await service.refresh(environment: .fleet, forceRefresh: false)
+        guard case .refreshedUnsaved(let kept, _) = second else {
+            Issue.record("expected refreshedUnsaved, got \(second)"); return
+        }
+        #expect(kept.refresh_token == "RT2")
+        #expect(transport.posted == ["RT1"])
+
+        // The keychain accepts writes again: the retried write lands.
+        storage.writeFailure = nil
+        let third = await service.refresh(environment: .fleet, forceRefresh: false)
+        guard case .refreshed(let saved) = third else { Issue.record("expected refreshed, got \(third)"); return }
+        #expect(saved.refresh_token == "RT2")
+        #expect(try Self.stored(storage).profiles.first?.token.refresh_token == "RT2")
+        #expect(transport.posted == ["RT1"])
+    }
+
+    @Test("A forced refresh while a token is unsaved posts that token, not the spent stored one (#76)")
+    func forcedRefreshPostsUnsavedToken() async throws {
+        let (storage, store, _) = try Self.seeded()
+        storage.writeFailure = errSecInteractionNotAllowed
+        let transport = ScriptedTransport { posted in
+            switch posted {
+            case "RT1": .token(Self.token("RT2", expiresIn: 28800))
+            case "RT2": .token(Self.token("RT3", expiresIn: 28800))
+            default: .rejected(reason: "invalid_grant")
+            }
+        }
+        let service = Self.service(store, transport)
+        _ = await service.refresh(environment: .fleet, forceRefresh: true)
+        storage.writeFailure = nil
+        // The retried write lands first, then RT2 is refreshed.
+        let outcome = await service.refresh(environment: .fleet, forceRefresh: true)
+        guard case .refreshed(let token) = outcome else { Issue.record("expected refreshed, got \(outcome)"); return }
+        #expect(token.refresh_token == "RT3")
+        #expect(transport.posted == ["RT1", "RT2"])
+        #expect(try Self.stored(storage).profiles.first?.token.refresh_token == "RT3")
+    }
+
     @Test("Two overlapping refreshes post the refresh token once")
     func singleFlight() async throws {
         let (storage, store, _) = try Self.seeded()

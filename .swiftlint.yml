@@ -45,6 +45,17 @@ custom_rules:
       - doccomment
     message: "Rotating grants require per-device login; never read or write synchronized token keys"
     severity: error
+  no_empty_token_entity:
+    name: "No empty token result — throw TokenIntentError instead (AuthAppForTesla#75)"
+    # TransientAppEntity requires init(); returning it reports success
+    # with no token, and the Shortcut's next step sends an empty bearer.
+    regex: 'TokenResponseAppEntity\(\s*\)'
+    excluded_match_kinds:
+      - comment
+      - doccomment
+      - string
+    message: "A token intent without a token must throw TokenIntentError (TokenIntentRequest owns the mapping), never return an empty TokenResponseAppEntity"
+    severity: error
   no_title_only_cancel:
     name: "No title-only Cancel — SheetCancelButton instead (AuthAppForTesla#69)"
     # A bar item with a title and no icon is not shown when the bar is

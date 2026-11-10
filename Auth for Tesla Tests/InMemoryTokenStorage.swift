@@ -15,6 +15,7 @@ import TeslaAuthKit
 final class InMemoryTokenStorage: SyncedItemStorage, Sendable {
     private let items: Mutex<[String: Data]>
     private let readFailure: Mutex<OSStatus?> = Mutex(nil)
+    private let writeFailure: Mutex<OSStatus?> = Mutex(nil)
 
     init(_ items: [String: Data] = [:]) {
         self.items = Mutex(items)
@@ -22,6 +23,10 @@ final class InMemoryTokenStorage: SyncedItemStorage, Sendable {
 
     /// Makes every read fail, like a keychain this signature can't open.
     func failReads(with status: OSStatus) { readFailure.withLock { $0 = status } }
+
+    /// Makes every add, replace and remove fail with `status` (nil: stop
+    /// failing), like a keychain that refuses writes in the background (#76).
+    func failWrites(with status: OSStatus?) { writeFailure.withLock { $0 = status } }
 
     func value(_ key: String) -> Data? { items.withLock { $0[key] } }
 
@@ -31,7 +36,8 @@ final class InMemoryTokenStorage: SyncedItemStorage, Sendable {
     }
 
     func add(_ data: Data, forKey key: String) -> OSStatus {
-        items.withLock { items in
+        if let status = writeFailure.withLock({ $0 }) { return status }
+        return items.withLock { items in
             guard items[key] == nil else { return errSecDuplicateItem }
             items[key] = data
             return errSecSuccess
@@ -39,7 +45,8 @@ final class InMemoryTokenStorage: SyncedItemStorage, Sendable {
     }
 
     func replace(_ data: Data, forKey key: String) -> OSStatus {
-        items.withLock { items in
+        if let status = writeFailure.withLock({ $0 }) { return status }
+        return items.withLock { items in
             guard items[key] != nil else { return errSecItemNotFound }
             items[key] = data
             return errSecSuccess
@@ -47,7 +54,8 @@ final class InMemoryTokenStorage: SyncedItemStorage, Sendable {
     }
 
     func remove(_ key: String) -> OSStatus {
-        items.withLock { items in
+        if let status = writeFailure.withLock({ $0 }) { return status }
+        return items.withLock { items in
             items[key] == nil ? errSecItemNotFound : { items[key] = nil; return errSecSuccess }()
         }
     }
