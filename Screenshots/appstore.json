@@ -225,5 +225,92 @@
     ],
     "macCatalyst": false,
     "macNativeCapture": "Screenshots/capture-mac.sh (native Mac app's own capture harness, #44)"
-  }
+  },
+  "previews": [
+    {
+      "key": "main",
+      "platform": "iPhone",
+      "file": "Previews/main_IPHONE_67.mp4",
+      "sortOrder": 0,
+      "posterFrameTimeCode": "00:00:05:00",
+      "targetDurationSeconds": 21.8,
+      "harness": {
+        "uiTest": "Auth for Tesla UI Tests/PreviewTests/testPreview",
+        "scenario": "main",
+        "timeoutSeconds": 150,
+        "takes": 2,
+        "maxLoad": 600,
+        "maxFrameGap": 0.3
+      },
+      "scenes": [
+        {
+          "id": "home",
+          "motion": "static"
+        },
+        {
+          "id": "jwt",
+          "motion": "static"
+        },
+        {
+          "id": "test",
+          "motion": "static"
+        },
+        {
+          "id": "snippet",
+          "motion": "static"
+        },
+        {
+          "id": "fleet",
+          "motion": "static"
+        },
+        {
+          "id": "home-end",
+          "motion": "static"
+        }
+      ]
+    },
+    {
+      "key": "ipad",
+      "platform": "iPad",
+      "file": "Previews/ipad_IPAD_PRO_3GEN_129.mp4",
+      "sortOrder": 0,
+      "posterFrameTimeCode": "00:00:05:00",
+      "targetDurationSeconds": 21.8,
+      "harness": {
+        "uiTest": "Auth for Tesla UI Tests/PreviewTests/testPreview",
+        "scenario": "main",
+        "timeoutSeconds": 150,
+        "takes": 2,
+        "maxLoad": 600,
+        "maxFrameGap": 0.3,
+        "simulator": "iPad Pro 13-inch (M5)"
+      },
+      "scenes": [
+        {
+          "id": "home",
+          "motion": "static"
+        },
+        {
+          "id": "jwt",
+          "motion": "static"
+        },
+        {
+          "id": "test",
+          "motion": "static"
+        },
+        {
+          "id": "snippet",
+          "motion": "static"
+        },
+        {
+          "id": "fleet",
+          "motion": "static"
+        },
+        {
+          "id": "home-end",
+          "motion": "static"
+        }
+      ]
+    }
+  ]
 }

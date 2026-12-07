@@ -96,3 +96,12 @@ Screenshots/.live-test-result*
 # Claude Code local-only artifacts
 .feedback-sync.json
 feedback-tasks/
+
+# App Preview renders (DRSFramer#140): only the recipes are committed.
+Screenshots/Previews/raw/
+Screenshots/Previews/*.mp4
+Screenshots/Previews/*.mov
+Screenshots/Previews/*.png
+Screenshots/Previews/*.report.json
+Screenshots/Previews/live/*.mp4
+Screenshots/Previews/live/*.png

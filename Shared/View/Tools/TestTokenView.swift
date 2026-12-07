@@ -25,6 +25,15 @@ final class TestTokenViewModel {
         }
         isRunning = true
         defer { isRunning = false }
+        #if DEBUG
+        // An App Preview take answers from the store screenshot's canned
+        // results: never the network, never a real account (DRSFramer#140).
+        if AuthPreviewScenes.isTake {
+            try? await Task.sleep(for: .seconds(AuthPreviewScenes.testRunSeconds))
+            results = ScreenshotHarness.fakeOwnersTestResults
+            return
+        }
+        #endif
         switch environment {
         case .owner:
             results = await TestAPIController.shared.runOwnersAPITests(token: token)

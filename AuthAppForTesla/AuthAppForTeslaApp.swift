@@ -29,6 +29,7 @@ struct AuthAppForTeslaApp: App {
     var body: some Scene {
         WindowGroup {
             RootView(model: model, initialTab: initialTab)
+                .authPreviewDirector()
                 .task {
                     #if DEBUG
                     if ScreenshotScenario.isActive {

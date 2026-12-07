@@ -1,0 +1,209 @@
+{
+ "width": 1248,
+ "height": 1664,
+ "fps": 30,
+ "device": "iPad",
+ "theme": {
+  "ink": "#FFFFFFFF",
+  "accent": "#FFA9AFFF",
+  "band": "#5A0608DB",
+  "ground": [
+   "#7A0A0CFF",
+   "#7A0A0CFF"
+  ],
+  "deep": "#5A0608FF"
+ },
+ "backdrop": "ground",
+ "loopSeconds": 0.5,
+ "scenes": [
+  {
+   "id": "hook",
+   "duration": 1.0,
+   "clip": {
+    "source": "../raw/ipad/take-1.mov",
+    "start": 178.7
+   }
+  },
+  {
+   "id": "hook-in",
+   "duration": 1.7,
+   "transition": {
+    "type": "crossfade",
+    "duration": 0.0
+   },
+   "clip": {
+    "source": "../raw/ipad/take-1.mov",
+    "start": 179.7
+   }
+  },
+  {
+   "id": "hook-out",
+   "duration": 0.9,
+   "transition": {
+    "type": "crossfade",
+    "duration": 0.0
+   },
+   "clip": {
+    "source": "../raw/ipad/take-1.mov",
+    "start": 181.4
+   }
+  },
+  {
+   "id": "jwt",
+   "duration": 1.0,
+   "clip": {
+    "source": "../raw/ipad/take-1.mov",
+    "start": 188.3
+   },
+   "transition": {
+    "type": "crossfade",
+    "duration": 0.5
+   }
+  },
+  {
+   "id": "jwt-in",
+   "duration": 2.4,
+   "transition": {
+    "type": "crossfade",
+    "duration": 0.0
+   },
+   "clip": {
+    "source": "../raw/ipad/take-1.mov",
+    "start": 189.3
+   }
+  },
+  {
+   "id": "jwt-out",
+   "duration": 0.9,
+   "transition": {
+    "type": "crossfade",
+    "duration": 0.0
+   },
+   "clip": {
+    "source": "../raw/ipad/take-1.mov",
+    "start": 191.7
+   }
+  },
+  {
+   "id": "test",
+   "duration": 1.0,
+   "clip": {
+    "source": "../raw/ipad/take-1.mov",
+    "start": 199.1
+   },
+   "transition": {
+    "type": "crossfade",
+    "duration": 0.5
+   }
+  },
+  {
+   "id": "test-in",
+   "duration": 3.3,
+   "transition": {
+    "type": "crossfade",
+    "duration": 0.0
+   },
+   "clip": {
+    "source": "../raw/ipad/take-1.mov",
+    "start": 200.1
+   }
+  },
+  {
+   "id": "test-out",
+   "duration": 0.9,
+   "transition": {
+    "type": "crossfade",
+    "duration": 0.0
+   },
+   "clip": {
+    "source": "../raw/ipad/take-1.mov",
+    "start": 203.4
+   }
+  },
+  {
+   "id": "snippet",
+   "duration": 1.0,
+   "clip": {
+    "source": "../raw/ipad/take-1.mov",
+    "start": 210.6
+   },
+   "transition": {
+    "type": "crossfade",
+    "duration": 0.5
+   }
+  },
+  {
+   "id": "snippet-in",
+   "duration": 2.5,
+   "transition": {
+    "type": "crossfade",
+    "duration": 0.0
+   },
+   "clip": {
+    "source": "../raw/ipad/take-1.mov",
+    "start": 211.6
+   }
+  },
+  {
+   "id": "snippet-out",
+   "duration": 0.9,
+   "transition": {
+    "type": "crossfade",
+    "duration": 0.0
+   },
+   "clip": {
+    "source": "../raw/ipad/take-1.mov",
+    "start": 214.1
+   }
+  },
+  {
+   "id": "fleet",
+   "duration": 1.0,
+   "clip": {
+    "source": "../raw/ipad/take-1.mov",
+    "start": 223.1
+   },
+   "transition": {
+    "type": "crossfade",
+    "duration": 0.5
+   }
+  },
+  {
+   "id": "fleet-in",
+   "duration": 2.5,
+   "transition": {
+    "type": "crossfade",
+    "duration": 0.0
+   },
+   "clip": {
+    "source": "../raw/ipad/take-1.mov",
+    "start": 224.1
+   }
+  },
+  {
+   "id": "fleet-out",
+   "duration": 0.9,
+   "transition": {
+    "type": "crossfade",
+    "duration": 0.0
+   },
+   "clip": {
+    "source": "../raw/ipad/take-1.mov",
+    "start": 226.6
+   }
+  },
+  {
+   "id": "again",
+   "duration": 2.4,
+   "transition": {
+    "type": "crossfade",
+    "duration": 0.5
+   },
+   "clip": {
+    "source": "../raw/ipad/take-1.mov",
+    "start": 178.7
+   }
+  }
+ ],
+ "shot": "composed"
+}

@@ -1,0 +1,209 @@
+{
+ "width": 1008,
+ "height": 2064,
+ "fps": 30,
+ "device": "iPhone",
+ "theme": {
+  "ink": "#FFFFFFFF",
+  "accent": "#FFA9AFFF",
+  "band": "#5A0608DB",
+  "ground": [
+   "#7A0A0CFF",
+   "#7A0A0CFF"
+  ],
+  "deep": "#5A0608FF"
+ },
+ "backdrop": "ground",
+ "loopSeconds": 0.5,
+ "scenes": [
+  {
+   "id": "hook",
+   "duration": 1.0,
+   "clip": {
+    "source": "../raw/main/take-1.mov",
+    "start": 79.0
+   }
+  },
+  {
+   "id": "hook-in",
+   "duration": 1.7,
+   "transition": {
+    "type": "crossfade",
+    "duration": 0.0
+   },
+   "clip": {
+    "source": "../raw/main/take-1.mov",
+    "start": 80.0
+   }
+  },
+  {
+   "id": "hook-out",
+   "duration": 0.9,
+   "transition": {
+    "type": "crossfade",
+    "duration": 0.0
+   },
+   "clip": {
+    "source": "../raw/main/take-1.mov",
+    "start": 81.7
+   }
+  },
+  {
+   "id": "jwt",
+   "duration": 1.0,
+   "clip": {
+    "source": "../raw/main/take-1.mov",
+    "start": 89.1
+   },
+   "transition": {
+    "type": "crossfade",
+    "duration": 0.5
+   }
+  },
+  {
+   "id": "jwt-in",
+   "duration": 2.4,
+   "transition": {
+    "type": "crossfade",
+    "duration": 0.0
+   },
+   "clip": {
+    "source": "../raw/main/take-1.mov",
+    "start": 90.1
+   }
+  },
+  {
+   "id": "jwt-out",
+   "duration": 0.9,
+   "transition": {
+    "type": "crossfade",
+    "duration": 0.0
+   },
+   "clip": {
+    "source": "../raw/main/take-1.mov",
+    "start": 92.5
+   }
+  },
+  {
+   "id": "test",
+   "duration": 1.0,
+   "clip": {
+    "source": "../raw/main/take-1.mov",
+    "start": 99.4
+   },
+   "transition": {
+    "type": "crossfade",
+    "duration": 0.5
+   }
+  },
+  {
+   "id": "test-in",
+   "duration": 3.3,
+   "transition": {
+    "type": "crossfade",
+    "duration": 0.0
+   },
+   "clip": {
+    "source": "../raw/main/take-1.mov",
+    "start": 100.4
+   }
+  },
+  {
+   "id": "test-out",
+   "duration": 0.9,
+   "transition": {
+    "type": "crossfade",
+    "duration": 0.0
+   },
+   "clip": {
+    "source": "../raw/main/take-1.mov",
+    "start": 103.7
+   }
+  },
+  {
+   "id": "snippet",
+   "duration": 1.0,
+   "clip": {
+    "source": "../raw/main/take-1.mov",
+    "start": 111.2
+   },
+   "transition": {
+    "type": "crossfade",
+    "duration": 0.5
+   }
+  },
+  {
+   "id": "snippet-in",
+   "duration": 2.5,
+   "transition": {
+    "type": "crossfade",
+    "duration": 0.0
+   },
+   "clip": {
+    "source": "../raw/main/take-1.mov",
+    "start": 112.2
+   }
+  },
+  {
+   "id": "snippet-out",
+   "duration": 0.9,
+   "transition": {
+    "type": "crossfade",
+    "duration": 0.0
+   },
+   "clip": {
+    "source": "../raw/main/take-1.mov",
+    "start": 114.7
+   }
+  },
+  {
+   "id": "fleet",
+   "duration": 1.0,
+   "clip": {
+    "source": "../raw/main/take-1.mov",
+    "start": 123.8
+   },
+   "transition": {
+    "type": "crossfade",
+    "duration": 0.5
+   }
+  },
+  {
+   "id": "fleet-in",
+   "duration": 2.5,
+   "transition": {
+    "type": "crossfade",
+    "duration": 0.0
+   },
+   "clip": {
+    "source": "../raw/main/take-1.mov",
+    "start": 124.8
+   }
+  },
+  {
+   "id": "fleet-out",
+   "duration": 0.9,
+   "transition": {
+    "type": "crossfade",
+    "duration": 0.0
+   },
+   "clip": {
+    "source": "../raw/main/take-1.mov",
+    "start": 127.3
+   }
+  },
+  {
+   "id": "again",
+   "duration": 2.4,
+   "transition": {
+    "type": "crossfade",
+    "duration": 0.5
+   },
+   "clip": {
+    "source": "../raw/main/take-1.mov",
+    "start": 79.0
+   }
+  }
+ ],
+ "shot": "composed"
+}
